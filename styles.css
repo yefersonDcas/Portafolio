@@ -44,42 +44,21 @@ body {
   cursor: pointer;
 }
 
-.intro-button {
-  min-height: 36px;
-  padding: .4rem .65rem;
-  border: 1px solid var(--control-border);
-  border-radius: 3px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: .8rem;
-  cursor: pointer;
-}
-.intro-button:hover {
-  border-color: var(--signal);
-  color: var(--signal);
-}
-
 #ascii-terminal-portfolio {
   display: grid;
-  gap: 10px;
-  max-width: 76rem;
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
 }
-#ascii-terminal-portfolio .demo-toolbar {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: clamp(12px, 4vw, 28px);
-}
-#ascii-terminal-portfolio .demo-toolbar[hidden] { display: none; }
 #ascii-terminal-portfolio .terminal {
   isolation: isolate;
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(12px, 4vw, 24px) clamp(12px, 4vw, 28px);
-  font: 400 clamp(12px, 2.45vw, 15px) / 1.55 var(--mono);
+  padding: clamp(12px, 2vw, 28px) clamp(12px, 4vw, 80px);
+  font: 400 clamp(12px, 2vw, 17px) / 1.55 var(--mono);
   font-variant-ligatures: none;
   min-width: 0;
   touch-action: pan-y pinch-zoom;
@@ -133,6 +112,9 @@ body {
 }
 #ascii-terminal-portfolio .terminal-structure {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   pointer-events: none;
 }
 #ascii-terminal-portfolio .terminal-structure a,
@@ -206,23 +188,21 @@ body {
   #ascii-terminal-portfolio .terminal-settings { grid-area: 1 / 2; }
 }
 #ascii-terminal-portfolio .terminal-rule {
-  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
   color: var(--soft);
-  white-space: nowrap;
-  position: relative;
-  padding-inline-end: 1ch;
+  background: repeating-linear-gradient(90deg, currentColor 0 .65ch, transparent .65ch 1ch)
+    center / calc(100% - 2ch) 1px no-repeat;
 }
+#ascii-terminal-portfolio .terminal-rule::before,
 #ascii-terminal-portfolio .terminal-rule::after {
   content: "+";
-  position: absolute;
-  inset-inline-end: 0;
-  background: var(--paper);
 }
 #ascii-terminal-portfolio .terminal-intro {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1ch 3ch;
+  justify-content: center;
+  gap: clamp(1.5rem, 5vw, 6rem);
   padding-block: clamp(14px, 4vw, 27px);
 }
 #ascii-terminal-portfolio .terminal-identity { min-width: 0; }
@@ -231,7 +211,7 @@ body {
 #ascii-terminal-portfolio .terminal h2 {
   color: var(--ink);
   margin: .1em 0;
-  font: 600 clamp(22px, 6vw, 42px) / 1.2 var(--mono);
+  font: 600 clamp(22px, 5.5vw, 62px) / 1.2 var(--mono);
   letter-spacing: -.045em;
 }
 #ascii-terminal-portfolio .terminal p,
@@ -251,20 +231,25 @@ body {
   border: 0;
   background: transparent;
   color: var(--signal);
-  font: 400 clamp(9px, 2.5vw, 17px) / 1.15 var(--mono);
+  font: 400 clamp(12px, 2.5vw, 26px) / 1.15 var(--mono);
   overflow: visible;
   white-space: pre;
 }
-#ascii-terminal-portfolio .terminal-section { margin-block-end: clamp(16px, 3.1vw, 25px); }
+#ascii-terminal-portfolio .terminal-panel.terminal-section {
+  display: grid;
+  justify-items: center;
+  row-gap: .75em;
+}
 #ascii-terminal-portfolio .terminal-section h3 { margin-block-end: .38em; }
 #ascii-terminal-portfolio .terminal-section h4 { font-weight: 600; }
 #ascii-terminal-portfolio .terminal-projects,
 #ascii-terminal-portfolio .terminal-profile {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .75em 3ch;
+  gap: 1.25rem 4ch;
 }
 #ascii-terminal-portfolio .terminal-projects {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: min(100%, 86ch);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -283,11 +268,20 @@ body {
 }
 #ascii-terminal-portfolio .terminal-project:hover::before,
 #ascii-terminal-portfolio .terminal-project:focus-within::before { color: var(--signal); }
-#ascii-terminal-portfolio .terminal-project-links {
+#ascii-terminal-portfolio .terminal-project-links,
+#ascii-terminal-portfolio .terminal-contact-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5ch;
+}
+#ascii-terminal-portfolio .terminal-project-links {
   margin-block-start: auto;
+}
+#ascii-terminal-portfolio .terminal-contact-links { justify-content: center; }
+#ascii-terminal-portfolio .terminal-profile {
+  grid-template-columns: minmax(0, 48ch) minmax(0, 34ch);
+  justify-content: center;
+  align-items: start;
 }
 #ascii-terminal-portfolio .terminal .terminal-bio { margin-block-end: .7em; }
 #ascii-terminal-portfolio .terminal-skills {
@@ -303,10 +297,14 @@ body {
 #ascii-terminal-portfolio .terminal-cell > span { grid-area: 1 / 1; }
 #ascii-terminal-portfolio .terminal-panel-window[data-horizontal] {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   overflow: clip;
 }
 #ascii-terminal-portfolio [data-horizontal] .terminal-track {
   display: grid;
+  flex: 1;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
   transform: translateX(calc(var(--panel-index, 0) * -100%));
@@ -316,6 +314,7 @@ body {
 #ascii-terminal-portfolio [data-horizontal] .terminal-panel {
   min-width: 0;
   min-block-size: clamp(235px, 39vw, 300px);
+  align-content: center;
   padding-block: clamp(17px, 3.5vw, 28px);
   margin: 0;
 }
@@ -353,12 +352,16 @@ body {
 #ascii-terminal-portfolio .is-assembling .terminal-copy { visibility: hidden; }
 #ascii-terminal-portfolio .is-assembling .terminal-decoding { visibility: visible; }
 @media (max-width: 570px) {
-  #ascii-terminal-portfolio .terminal-projects,
-  #ascii-terminal-portfolio .terminal-profile { grid-template-columns: minmax(0, 1fr); }
-  #ascii-terminal-portfolio .terminal-profile { row-gap: 0; }
+  #ascii-terminal-portfolio .terminal-intro {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  #ascii-terminal-portfolio .terminal-identity { text-align: center; }
+  #ascii-terminal-portfolio .terminal-identity .terminal-copy { justify-self: center; }
+  #ascii-terminal-portfolio .terminal-projects { grid-template-columns: minmax(0, 1fr); }
+  #ascii-terminal-portfolio .terminal-profile { grid-template-columns: minmax(0, 48ch); }
 }
 @media (max-width: 385px) {
-  #ascii-terminal-portfolio .terminal-intro { gap: 1ch; }
   #ascii-terminal-portfolio .terminal-header,
   #ascii-terminal-portfolio .terminal-header nav { gap: 0 1ch; }
 }

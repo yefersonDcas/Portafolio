@@ -18,9 +18,6 @@
   const measure = root.querySelector('.terminal-measure');
   const languageButton = root.querySelector('#ascii-language');
   const themeButton = root.querySelector('#ascii-theme');
-  const toolbar = root.querySelector('.demo-toolbar');
-  const button = toolbar.querySelector('button');
-  const status = toolbar.querySelector('[role="status"]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const duration = 2500;
   const assemblyStart = 1480;
@@ -44,10 +41,6 @@
       light: 'Claro',
       switchDark: 'Cambiar a tema oscuro',
       switchLight: 'Cambiar a tema claro',
-      watch: 'Ver la entrada · 2,5 s',
-      skip: 'Saltar la entrada',
-      replay: 'Repetir la entrada · 2,5 s',
-      ready: 'Portafolio visible.',
       caught: 'Pez pescado.',
       cast: count => `Lanzamiento ${count} de 5.`
     },
@@ -59,16 +52,11 @@
       light: 'Light',
       switchDark: 'Switch to dark theme',
       switchLight: 'Switch to light theme',
-      watch: 'Play intro · 2.5 s',
-      skip: 'Skip intro',
-      replay: 'Replay intro · 2.5 s',
-      ready: 'Portfolio visible.',
       caught: 'Fish caught.',
       cast: count => `Cast ${count} of 5.`
     }
   };
   let language = 'es';
-  let introButtonLabel = 'watch';
   let activePanel = -1;
   let wheelTravel = 0;
   let lastWheelAt = -Infinity;
@@ -79,7 +67,6 @@
   let panelClarity = [];
   const canObserveVisibility = 'IntersectionObserver' in window;
   let inView = !canObserveVisibility;
-  let introPlayed = reducedMotion.matches;
   let introStarted = null;
   let swellStarted = performance.now();
   let pointer = null;
@@ -113,11 +100,6 @@
     en: node.dataset.enLabel
   }));
 
-  function setIntroLabel(key) {
-    introButtonLabel = key;
-    button.textContent = messages[language][key];
-  }
-
   function applyPreferences(requestedLanguage, requestedTheme) {
     language = requestedLanguage === 'en' ? 'en' : 'es';
     const theme = requestedTheme === 'light' ? 'light' : 'dark';
@@ -134,8 +116,6 @@
     themeButton.setAttribute('aria-label', `${themeButton.textContent}. ${switchTheme}`);
     for (const entry of translations) entry.node.textContent = entry[language];
     for (const entry of ariaTranslations) entry.node.setAttribute('aria-label', entry[language]);
-    setIntroLabel(introButtonLabel);
-    if (status.textContent) status.textContent = messages[language].ready;
     if (fishingStatus.textContent) {
       fishingStatus.textContent = castCount ? messages[language].cast(castCount) : messages[language].caught;
     }
@@ -728,31 +708,8 @@
     syncAnimation();
   }
 
-  function playIntro() {
-    introPlayed = true;
-    pointer = null;
-    fish = null;
-    castCount = 0;
-    lastCast = -Infinity;
-    window.clearTimeout(fishTimer);
-    fishingStatus.textContent = '';
-    fishing.disabled = true;
-    introStarted = performance.now();
-    swellStarted = introStarted + assemblyStart;
-    terminal.classList.add('is-assembling');
-    sweepAnimation?.cancel();
-    finishPanelDecode();
-    showPanel(0, false);
-    structure.inert = true;
-    setIntroLabel('skip');
-    status.textContent = '';
-    paint(introStarted);
-    syncAnimation();
-  }
-
   function finishIntro() {
     const now = performance.now();
-    const wasPlaying = introStarted !== null;
     introStarted = null;
     pointer = null;
     if (frame) window.cancelAnimationFrame(frame);
@@ -761,10 +718,6 @@
     structure.inert = false;
     fishing.disabled = !waterContext;
     structure.style.removeProperty('--assembly');
-    if (wasPlaying) {
-      setIntroLabel('replay');
-      status.textContent = messages[language].ready;
-    }
     swellStarted = Math.min(swellStarted, now);
     paint(now);
     syncAnimation();
@@ -800,17 +753,11 @@
 
   if (canObserveVisibility) {
     new IntersectionObserver(entries => {
-      const entry = entries[entries.length - 1];
-      inView = entry.isIntersecting;
-      if (inView && entry.intersectionRatio >= .35 && !introPlayed && !reducedMotion.matches) playIntro();
+      inView = entries[entries.length - 1].isIntersecting;
       syncAnimation();
-    }, { threshold: [0, .35] }).observe(terminal);
+    }).observe(terminal);
   }
 
-  button.addEventListener('click', () => {
-    if (introStarted !== null) finishIntro();
-    else if (!reducedMotion.matches) playIntro();
-  });
   languageButton.addEventListener('click', () => {
     changePreferences(language === 'es' ? 'en' : 'es', page.dataset.theme);
   });
@@ -856,7 +803,6 @@
   terminal.addEventListener('pointermove', followPointer, { passive: true });
   terminal.addEventListener('pointerdown', followPointer, { passive: true });
   reducedMotion.addEventListener('change', () => {
-    toolbar.hidden = reducedMotion.matches;
     if (reducedMotion.matches) {
       sweepAnimation?.cancel();
       finishPanelDecode();
@@ -871,8 +817,13 @@
   });
   document.addEventListener('visibilitychange', syncAnimation);
 
-  toolbar.hidden = reducedMotion.matches;
-  fishing.disabled = !waterContext;
+  if (!reducedMotion.matches) {
+    introStarted = performance.now();
+    swellStarted = introStarted + assemblyStart;
+    terminal.classList.add('is-assembling');
+    structure.inert = true;
+  }
+  fishing.disabled = introStarted !== null || !waterContext;
   panelWindow.dataset.horizontal = '';
   track.style.setProperty('--panel-duration', `${panelDuration}ms`);
   sweep.hidden = false;
