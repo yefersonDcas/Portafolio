@@ -180,15 +180,29 @@ body {
   #ascii-terminal-portfolio .terminal-settings button { min-height: 44px; }
   #ascii-terminal-portfolio .terminal-swipe-hint[data-direction] {
     display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 1ch;
+    gap: 1.5ch;
     padding-block: .35em;
     color: var(--soft);
   }
+  #ascii-terminal-portfolio .terminal-swipe-hint :is(.terminal-swipe-left, .terminal-swipe-right) {
+    --swipe-offset: .45em;
+    color: var(--signal);
+    font-size: 1.45em;
+    font-weight: 700;
+    line-height: 1;
+    animation: terminal-swipe-arrow 2.8s ease-in-out infinite;
+  }
+  #ascii-terminal-portfolio .terminal-swipe-hint .terminal-swipe-left { --swipe-offset: -.45em; }
   #ascii-terminal-portfolio .terminal-swipe-hint[data-direction="left"] .terminal-swipe-right,
   #ascii-terminal-portfolio .terminal-swipe-hint[data-direction="right"] .terminal-swipe-left {
     display: none;
   }
+}
+@keyframes terminal-swipe-arrow {
+  0%, 65%, 100% { transform: translateX(0); }
+  35% { transform: translateX(var(--swipe-offset)); }
 }
 @media (max-width: 690px) {
   #ascii-terminal-portfolio .terminal-header {
@@ -379,6 +393,7 @@ body {
   #ascii-terminal-portfolio .terminal-header nav { gap: 0 1ch; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #ascii-terminal-portfolio .terminal-swipe-hint :is(.terminal-swipe-left, .terminal-swipe-right) { animation: none; }
   #ascii-terminal-portfolio [data-horizontal] .terminal-track { transition: none; }
   #ascii-terminal-portfolio .terminal-track.is-decoding-panels .terminal-copy { opacity: 1; }
   #ascii-terminal-portfolio .terminal-track.is-decoding-panels .terminal-decoding { visibility: hidden; }
