@@ -9,6 +9,8 @@
   const panels = Array.from(track.children);
   const sectionLinks = Array.from(root.querySelectorAll('.terminal-header a[href^="#"]'));
   const sectionStatus = root.querySelector('.terminal-panel-status');
+  const swipeHint = root.querySelector('.terminal-swipe-hint');
+  const swipeInstruction = swipeHint.querySelector('.terminal-swipe-instruction');
   const sweep = root.querySelector('.terminal-transition');
   const field = root.querySelector('.terminal-field');
   const waterCanvas = root.querySelector('.terminal-water');
@@ -41,6 +43,11 @@
       light: 'Claro',
       switchDark: 'Cambiar a tema oscuro',
       switchLight: 'Cambiar a tema claro',
+      swipe: {
+        left: 'Desliza hacia la izquierda para avanzar.',
+        right: 'Desliza hacia la derecha para volver.',
+        both: 'Desliza hacia la izquierda para avanzar o hacia la derecha para volver.'
+      },
       caught: 'Pez pescado.',
       cast: count => `Lanzamiento ${count} de 5.`
     },
@@ -52,6 +59,11 @@
       light: 'Light',
       switchDark: 'Switch to dark theme',
       switchLight: 'Switch to light theme',
+      swipe: {
+        left: 'Swipe left for the next section.',
+        right: 'Swipe right for the previous section.',
+        both: 'Swipe left for the next section or right for the previous section.'
+      },
       caught: 'Fish caught.',
       cast: count => `Cast ${count} of 5.`
     }
@@ -100,6 +112,14 @@
     en: node.dataset.enLabel
   }));
 
+  function updateSwipeHint() {
+    let direction = 'both';
+    if (activePanel === 0) direction = 'left';
+    else if (activePanel === panels.length - 1) direction = 'right';
+    swipeHint.dataset.direction = direction;
+    swipeInstruction.textContent = messages[language].swipe[direction];
+  }
+
   function applyPreferences(requestedLanguage, requestedTheme) {
     language = requestedLanguage === 'en' ? 'en' : 'es';
     const theme = requestedTheme === 'light' ? 'light' : 'dark';
@@ -116,6 +136,7 @@
     themeButton.setAttribute('aria-label', `${themeButton.textContent}. ${switchTheme}`);
     for (const entry of translations) entry.node.textContent = entry[language];
     for (const entry of ariaTranslations) entry.node.setAttribute('aria-label', entry[language]);
+    updateSwipeHint();
     if (fishingStatus.textContent) {
       fishingStatus.textContent = castCount ? messages[language].cast(castCount) : messages[language].caught;
     }
@@ -217,6 +238,7 @@
     const previous = activePanel;
     const focusWasInPanel = panels[previous]?.contains(document.activeElement);
     activePanel = index;
+    updateSwipeHint();
     track.style.setProperty('--panel-index', index);
     panels.forEach((panel, position) => {
       panel.inert = position !== index;
@@ -424,11 +446,11 @@
     return upper * (1 - down) + lower * down;
   }
 
-  function paintHalo(water, now, strength) {
+  function paintHalo(water, now) {
     if (!pointer) return;
 
-    const { x, y, touch, leftAt } = pointer;
-    const opacity = touch ? strength : leftAt === null ? 1 : 1 - (now - leftAt) / haloExit;
+    const { x, y, leftAt } = pointer;
+    const opacity = leftAt === null ? 1 : 1 - (now - leftAt) / haloExit;
     if (opacity <= 0) return;
 
     const radius = grid.radius;
@@ -486,7 +508,7 @@
       }
     }
 
-    paintHalo(water, now, strength);
+    paintHalo(water, now);
     if (strength > 0) {
       const age = 1 - Math.max(0, (rippleLife - (now - pointer.at)) / rippleLife);
       const radius = grid.radius * (.2 + .8 * age);
@@ -698,7 +720,7 @@
       return;
     }
     const haloExpired = pointer?.leftAt != null && now - pointer.leftAt >= haloExit;
-    const pulseExpired = pointer && (pointer.touch || !grid?.water) && now - pointer.at >= rippleLife;
+    const pulseExpired = pointer && !grid?.water && now - pointer.at >= rippleLife;
     if (haloExpired || pulseExpired) {
       pointer = null;
       paint(now);
@@ -724,24 +746,21 @@
   }
 
   function followPointer(event) {
-    if (introStarted !== null || !grid) return;
-    const touch = event.pointerType === 'touch';
-    if (touch && (event.type === 'pointermove' || reducedMotion.matches)) return;
+    if (event.pointerType === 'touch' || introStarted !== null || !grid) return;
     const bounds = terminal.getBoundingClientRect();
     const now = performance.now();
     pointer = {
       x: event.clientX - bounds.left,
       y: event.clientY - bounds.top,
       at: now,
-      touch,
       leftAt: null
     };
     if (reducedMotion.matches) paint(now);
     else syncAnimation();
   }
 
-  function releasePointer() {
-    if (!pointer || pointer.touch) return;
+  function releasePointer(event) {
+    if (event.pointerType === 'touch' || !pointer) return;
     const now = performance.now();
     if (reducedMotion.matches) {
       pointer = null;
@@ -796,9 +815,7 @@
   }, { passive: false });
   terminal.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
   fishing.addEventListener('click', castLine);
-  terminal.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'touch') followPointer(event);
-  }, { passive: true });
+  terminal.addEventListener('pointerenter', followPointer, { passive: true });
   terminal.addEventListener('pointerleave', releasePointer);
   terminal.addEventListener('pointermove', followPointer, { passive: true });
   terminal.addEventListener('pointerdown', followPointer, { passive: true });

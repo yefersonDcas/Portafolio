@@ -49,6 +49,7 @@ body {
   grid-template-columns: minmax(0, 1fr);
   min-block-size: 100vh;
   min-block-size: 100dvh;
+  -webkit-tap-highlight-color: transparent;
 }
 #ascii-terminal-portfolio .terminal {
   isolation: isolate;
@@ -174,8 +175,20 @@ body {
   border-color: var(--signal);
   color: var(--signal);
 }
+#ascii-terminal-portfolio .terminal-swipe-hint { display: none; }
 @media (pointer: coarse) {
   #ascii-terminal-portfolio .terminal-settings button { min-height: 44px; }
+  #ascii-terminal-portfolio .terminal-swipe-hint[data-direction] {
+    display: flex;
+    justify-content: center;
+    gap: 1ch;
+    padding-block: .35em;
+    color: var(--soft);
+  }
+  #ascii-terminal-portfolio .terminal-swipe-hint[data-direction="left"] .terminal-swipe-right,
+  #ascii-terminal-portfolio .terminal-swipe-hint[data-direction="right"] .terminal-swipe-left {
+    display: none;
+  }
 }
 @media (max-width: 690px) {
   #ascii-terminal-portfolio .terminal-header {
